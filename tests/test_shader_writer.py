@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import collections
 import ctypes
+import ctypes.util
 import importlib.util
 import shutil
 import struct
@@ -880,7 +881,9 @@ class VulkanSubProgramTests(unittest.TestCase):
             self.skipTest("the SMOL-V encoder is not loadable")
         compiled = shader_blob.unlit_textured()
         vulkan = next(p for p in compiled.platforms if p.platform == 18)
-        raw = __import__("lz4").block.decompress(
+        from lz4.block import decompress
+
+        raw = decompress(
             vulkan.blob, uncompressed_size=vulkan.decompressed_size
         )
         count = struct.unpack_from("<I", raw, 0)[0]
@@ -906,7 +909,9 @@ class VulkanSubProgramTests(unittest.TestCase):
             self.skipTest("the SMOL-V encoder is not loadable")
         compiled = shader_blob.unlit_textured()
         vulkan = next(p for p in compiled.platforms if p.platform == 18)
-        raw = __import__("lz4").block.decompress(
+        from lz4.block import decompress
+
+        raw = decompress(
             vulkan.blob, uncompressed_size=vulkan.decompressed_size
         )
         off, ln, _ = struct.unpack_from("<III", raw, 4)

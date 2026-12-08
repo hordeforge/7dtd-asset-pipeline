@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import shutil
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -71,7 +71,7 @@ def _run(command: list[str], timeout: int, what: str) -> None:
 
 
 @contextmanager
-def as_wav(source: Path, rate: int | None = None) -> Iterator[Path]:
+def as_wav(source: Path, rate: int | None = None) -> Generator[Path]:
     """Yield `source` as a 16-bit PCM WAV, decoding through FFmpeg if needed.
 
     A `.wav` is yielded unchanged and costs nothing. Anything in
@@ -100,7 +100,7 @@ def as_wav(source: Path, rate: int | None = None) -> Iterator[Path]:
 
 
 @contextmanager
-def as_vorbis(source: Path, quality: int) -> Iterator[Path]:
+def as_vorbis(source: Path, quality: int) -> Generator[Path]:
     """Yield `source` encoded to Ogg Vorbis by FFmpeg's libvorbis.
 
     The FSB5 writer needs Vorbis *packets*, and it needs them from libvorbis
@@ -155,7 +155,7 @@ def imagemagick() -> str | None:
 
 
 @contextmanager
-def as_png(source: Path, density: int = 384) -> Iterator[Path]:
+def as_png(source: Path, density: int = 384) -> Generator[Path]:
     """Yield `source` as a PNG, rasterizing through ImageMagick if needed.
 
     `density` is the DPI an SVG is rendered at before it is scaled down to an

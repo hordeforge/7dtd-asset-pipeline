@@ -49,7 +49,7 @@ jobs:
       # is how most consumers first run it.
       # `uv sync --locked` resolves from the committed uv.lock and verifies
       # its hashes — never a fresh resolution against PyPI — and brings the
-      # dev group (ruff, mypy, setuptools, coverage) that `make check` needs.
+      # dev group (ruff, ty, setuptools, coverage) that `make check` needs.
       - run: uv sync --locked --python ${{ matrix.python-version }}
       # Later steps (and the Makefile's `uv run`) resolve ./.venv from PATH.
       - run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"

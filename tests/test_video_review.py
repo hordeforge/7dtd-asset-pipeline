@@ -199,7 +199,7 @@ class _ReviewHarness(unittest.TestCase):
             "runner": self.gateway,
         }
         parameters.update(overrides)
-        return run_review(**parameters)  # type: ignore[arg-type]
+        return run_review(**parameters)  # ty: ignore[invalid-argument-type]
 
 
 class IntentTests(unittest.TestCase):

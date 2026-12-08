@@ -28,8 +28,7 @@ from typing import Any
 
 try:  # Full XPath 1.0, matching .NET XPathEvaluate. Optional: the standard
     # library subset is the fallback, and the gate says so when it cannot run
-    # a selector. lxml is an untyped optional module; pyproject's mypy override
-    # lists it so the import is not a type error.
+    # a selector. The type checker treats optional lxml imports as untyped.
     from lxml import etree as lxml_etree
 
     _HAS_LXML = True
@@ -85,7 +84,7 @@ def _iter_patch_operations(root: ET.Element) -> Iterator[tuple[str, str]]:
 def _evaluate(target_root: Any, xpath: str) -> int:
     """How many nodes `xpath` selects in the stock target, or -1 if unevaluable."""
     xpath = xpath.strip()
-    if _HAS_LXML:
+    if _HAS_LXML and lxml_etree is not None:
         try:
             result = target_root.xpath(xpath)
         except lxml_etree.XPathError:
@@ -196,7 +195,7 @@ def check_patches(
 
 def _parse_xml(path: Path, source: Path) -> Any:
     try:
-        if _HAS_LXML:
+        if _HAS_LXML and lxml_etree is not None:
             parser = lxml_etree.XMLParser(resolve_entities=False, no_network=True)
             return lxml_etree.parse(str(path), parser).getroot()
         # ElementTree does not resolve external entities. This fallback reads

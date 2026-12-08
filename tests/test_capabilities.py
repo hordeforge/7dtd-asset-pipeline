@@ -287,7 +287,7 @@ class PresenceIsNotCapabilityTests(unittest.TestCase):
                 "install": "install me",
                 "available": False,
             }
-            return [Capability(**{**base, **kwargs})]  # type: ignore[arg-type]
+            return [Capability(**{**base, **kwargs})]  # ty: ignore[invalid-argument-type]
 
         with mock.patch(
             "sevendtd_asset_pipeline.build.capabilities",

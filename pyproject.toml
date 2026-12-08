@@ -1,6 +1,6 @@
 [build-system]
 # The build backend is pinned to the same setuptools the dev group pins and
-# mypy type-checks setup.py against. `uv build` builds in an isolated
+# ty type-checks setup.py against. `uv build` builds in an isolated
 # environment, so an open range here resolves against PyPI on every build: a
 # setuptools release landing between two builds of one commit changes what
 # serializes the wheel, and `make reproducible` cannot see a version that was
@@ -72,13 +72,13 @@ all = ["7dtd-asset-pipeline[writer,authoring,mesh,audio,patch]"]
 # Lint and type-check versions are load-bearing: verdicts change between
 # releases, so every checkout and every CI job must agree on exactly one.
 # setuptools is pinned beside them because setup.py subclasses build_py and
-# mypy type-checks it, so a silent setuptools major is a gate change too.
+# ty type-checks it, so a silent setuptools major is a gate change too.
 # texture2ddecoder is the suite's independent block-compression decoder; the
 # suite is unittest, so this is where a test-only decoder belongs. It is
-# pinned for the same reason ruff and mypy are: a decoder that changes its
+# pinned for the same reason ruff and ty are: a decoder that changes its
 # BC7/BCn output moves the cross-check's verdict, so a checkout, a CI job and
 # a local run must all resolve one version.
-# coverage is pinned for the same reason ruff and mypy are: it produces the
+# coverage is pinned for the same reason ruff and ty are: it produces the
 # number the README badge publishes, and the run that computes it used to
 # resolve it per invocation with `uv run --with coverage`, outside the lock,
 # so a release could move that number with nothing recorded here.
@@ -93,7 +93,7 @@ all = ["7dtd-asset-pipeline[writer,authoring,mesh,audio,patch]"]
 [dependency-groups]
 dev = [
     "ruff==0.16.9",
-    "mypy==2.3.1",
+    "ty==1.3.0",
     "setuptools==84.0.0",
     "texture2ddecoder==1.0.6",
     "coverage==7.16.1",
@@ -229,97 +229,21 @@ ignore = [
 # it.
 "scripts/utf8_stdio.py" = ["INP001"]
 
-[tool.mypy]
-python_version = "3.11"
-strict = true
-# Written against mypy 2.3.1; CI pins the same version as it pins ruff.
-# Regenerable setuptools output; checking it doubles every finding.
-# examples/SelfTestMod/reference is a vendored headless-Blender script (bpy/
-# mathutils), not pipeline Python.
-exclude = ["^build/", "examples/SelfTestMod/reference"]
-# The optional-capability modules ship stubs only (numpy), which
-# follow_imports otherwise keeps parsing regardless of the override below.
-follow_imports_for_stubs = true
-# Resolve `sevendtd_asset_pipeline` from the checkout, the tests' helper
-# imports (`fixtures`, cross-test modules), and the build glue the suite drives
-# (`normalize_dist`) without requiring env vars. explicit-package-bases keeps
-# each file mapped under exactly one module name.
-mypy_path = ["src", "tests", "scripts"]
-explicit_package_bases = true
-# --strict does not include these; the tree already passes them.
-strict_bytes = true
-strict_equality_for_none = true
-# Three more --strict leaves, each verified against the whole tree with
-# `mypy . <flag>` before it was written here:
-#   strict_concatenate        `[str] + [Path]` is a runtime TypeError, not a
-#                             quietly mangled list
-#   disallow_untyped_globals  a module constant with no annotation infers a
-#                             type from its first assignment and stops being
-#                             checked when that value changes shape
-#   extra_checks              return and argument types through a union-typed
-#                             callee, which the plain signature check skips
-strict_concatenate = true
-disallow_untyped_globals = true
-extra_checks = true
-#
-# warn_unreachable is deliberately absent. It reports two sites that are not
-# defects: `sys.platform.startswith("linux")` narrows to the host running the
-# check, so the non-Linux branch is "unreachable" on Linux and the Linux branch
-# is "unreachable" on macOS, and the `isinstance(tag, str)` guard in
-# patch_check.py is unreachable only because the ElementTree stub types `tag` as
-# str while lxml puts a callable there for a comment. A flag whose verdict
-# depends on the host is a flag CI cannot enforce, so it stays off.
-# Off by default even under --strict. ignore-without-code is the type-ignore
-# equivalent of RUF100: a bare `# type: ignore` cannot land. truthy-bool and
-# truthy-iterable catch `if maybe_none` and `if some_list` that hide bugs.
-# The rest are extra correctness codes the tree is already clean for.
-enable_error_code = [
-  "ignore-without-code",
-  "unused-ignore",
-  "truthy-bool",
-  "truthy-iterable",
-  "redundant-expr",
-  "redundant-self",
-  "deprecated",
-  "exhaustive-match",
-  "mutable-override",
-  "unimported-reveal",
-  "unused-awaitable",
-  "possibly-undefined",
-]
-
-[[tool.mypy.overrides]]
-# Optional capabilities: absent on most hosts, untyped or version-fragile when
-# present. Their attributes are Any; our code is checked.
-module = [
-  "PIL", "PIL.*",
-  "numpy", "numpy.*",
-  "trimesh", "trimesh.*",
-  "fsb5", "fsb5.*",
-  "lz4", "lz4.*",
-  "texture2ddecoder",
-  "lxml", "lxml.*",
-]
-ignore_missing_imports = true
-follow_imports = "skip"
-
-[[tool.mypy.overrides]]
-# Build glue only: setuptools ships types, and setup.py subclasses build_py.
-module = ["setuptools", "setuptools.*"]
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-# The generator behind tests/test_fuzz.py. It ships no type information, so
-# every name it exports is `Any`.
-module = ["hypothesis", "hypothesis.*"]
-ignore_missing_imports = true
-follow_imports = "skip"
-
-[[tool.mypy.overrides]]
-# A harness method is decorated with the generator's own decorators, so its
-# signature is the generator's to decide, not an omission in the test.
-module = ["test_fuzz"]
-disallow_untyped_decorators = false
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ty.environment]
+python-version = "3.11"
+extra-paths = ["src", "tests", "scripts"]
+
+[tool.ty.analysis]
+allowed-unresolved-imports = ["setuptools.**"]
+# These optional dependencies previously used follow_imports = skip.
+replace-imports-with-any = ["PIL.**", "numpy.**", "trimesh.**", "fsb5.**", "lz4.**", "texture2ddecoder", "lxml.**", "hypothesis.**"]
+
+[tool.ty.src]
+exclude = ["build", "examples/SelfTestMod/reference"]
+
+[tool.ty.rules]
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"

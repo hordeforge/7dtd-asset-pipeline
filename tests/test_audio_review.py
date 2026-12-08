@@ -330,7 +330,7 @@ class RunReviewTests(unittest.TestCase):
             "allow_network": True,
         }
         parameters.update(overrides)
-        return run_review(**parameters)  # type: ignore[arg-type]
+        return run_review(**parameters)  # ty: ignore[invalid-argument-type]
 
     def test_consent_is_demanded_before_credentials_are_even_read(self) -> None:
         def explode() -> bool:
@@ -913,9 +913,6 @@ class _JsonResponse(io.BytesIO):
 
     def __enter__(self) -> _JsonResponse:
         return self
-
-    def __exit__(self, *exc: object) -> None:
-        self.close()
 
 
 class GeminiRequestTests(unittest.TestCase):

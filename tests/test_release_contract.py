@@ -348,7 +348,8 @@ class SdistContentsTests(ReleaseContractCase):
         """The manifest's commands in order, comments and blank lines dropped."""
         lines = (REPO_ROOT / "MANIFEST.in").read_text(encoding="utf-8").splitlines()
         commands = [line.split("#", 1)[0].strip() for line in lines]
-        return [tuple(c.split(None, 1)) for c in commands if c]  # type: ignore[misc]
+        parts = [c.split(None, 1) for c in commands if c]
+        return [(command, argument) for command, argument in parts]
 
     def _sdist_files(self) -> set[str]:
         """The repository-relative paths MANIFEST.in reaches, grafts first."""

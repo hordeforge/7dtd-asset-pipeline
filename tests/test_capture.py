@@ -355,7 +355,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual([], failures)
         self.assertEqual(
             sorted(labels),
-            sorted(entry["label"] for entry in read_manifest(self.evidence)),
+            sorted(str(entry["label"]) for entry in read_manifest(self.evidence)),
         )
 
     def test_a_recording_waits_for_a_holder_of_the_manifest_lock(self) -> None:

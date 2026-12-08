@@ -7,6 +7,7 @@ repository's writer code.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import struct
@@ -56,7 +57,7 @@ needs_vkd3d = unittest.skipUnless(
     has_capability("vkd3d-compiler"), "the prefab lane needs a usable shader compiler"
 )
 needs_lz4 = unittest.skipUnless(
-    __import__("importlib").util.find_spec("lz4") is not None,
+    importlib.util.find_spec("lz4") is not None,
     "shader blob compression needs the lz4 extra",
 )
 

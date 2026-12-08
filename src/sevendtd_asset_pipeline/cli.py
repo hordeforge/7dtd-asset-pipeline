@@ -664,7 +664,7 @@ def run(args: argparse.Namespace) -> int:
                     print(f"  {entry.asset_stem} ({entry.type}) name={entry.object_name!r}{detail}")
             return 0
         info = inspect_bundle(args.bundle)
-        data = {
+        data: dict[str, object] = {
             "path": str(info.path),
             "unity_version": info.unity_version,
             "archive_format": info.archive_format,

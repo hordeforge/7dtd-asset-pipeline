@@ -14,7 +14,7 @@ from __future__ import annotations
 import os
 import sys
 import tempfile
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -46,7 +46,7 @@ def cache_root() -> Path:
 
 
 @contextmanager
-def scratch_dir(prefix: str) -> Iterator[Path]:
+def scratch_dir(prefix: str) -> Generator[Path]:
     """Yield an empty directory under `cache_root`, removed on exit."""
     with tempfile.TemporaryDirectory(prefix=prefix, dir=cache_root()) as directory:
         yield Path(directory)

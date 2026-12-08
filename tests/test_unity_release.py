@@ -88,7 +88,7 @@ class UnityReleaseTests(unittest.TestCase):
         # A changed or hostile response must fail as the module's own error;
         # an AttributeError escapes cli.main's handler as a raw traceback.
         with self.assertRaisesRegex(PipelineError, "unexpected JSON"):
-            parse_release(["not", "an", "object"], "1.2.3f4")  # type: ignore[arg-type]
+            parse_release(["not", "an", "object"], "1.2.3f4")  # ty: ignore[invalid-argument-type]
 
     def test_an_unreadable_release_entry_is_refused_not_crashed(self) -> None:
         with self.assertRaisesRegex(PipelineError, "unreadable release entry"):

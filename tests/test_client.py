@@ -681,7 +681,7 @@ class ProcessAndAudioTests(unittest.TestCase):
             self.assertEqual(client._tasklist_process_table(), [(100, "7DaysToDie.exe")])
 
     def test_sink_inputs_are_selected_by_application_name_or_binary(self) -> None:
-        inputs = [
+        inputs: list[dict[str, object]] = [
             {"index": 3, "properties": {"application.name": "Firefox"}},
             {"index": 7, "properties": {"application.name": "7DaysToDie.exe"}},
             {"index": 9, "properties": {"application.process.binary": "7daystodie.exe"}},

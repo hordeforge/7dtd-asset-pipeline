@@ -39,7 +39,7 @@ import secrets
 import shutil
 import subprocess
 import time
-from collections.abc import Iterator, Mapping
+from collections.abc import Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -234,7 +234,7 @@ def _write_manifest(root: Path, entries: list[dict[str, object]]) -> Path:
 
 
 @contextmanager
-def _manifest_lock(root: Path) -> Iterator[None]:
+def _manifest_lock(root: Path) -> Generator[None]:
     """Serialize one read-modify-write of the manifest across processes.
 
     `_record` reads every entry, drops the label being replaced, appends, and

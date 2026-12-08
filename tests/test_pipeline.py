@@ -304,7 +304,7 @@ class PipelineTests(unittest.TestCase):
         def spy(self: Path, data: str, *args: object, **kwargs: object) -> int:
             if self.name == "Makefile.assets":
                 captured["newline"] = kwargs.get("newline")
-            return real_write_text(self, data, *args, **kwargs)  # type: ignore[arg-type]
+            return real_write_text(self, data, *args, **kwargs)  # ty: ignore[invalid-argument-type]
 
         with mock.patch.object(Path, "write_text", spy):
             initialize(self.root, None, "example.unity3d", "2022.3.62f2")

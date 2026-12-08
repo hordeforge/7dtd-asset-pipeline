@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import os
 import secrets
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -24,7 +24,7 @@ from .errors import PipelineError
 
 
 @contextmanager
-def staged_write(destination: Path) -> Iterator[Path]:
+def staged_write(destination: Path) -> Generator[Path]:
     """Yield a unique temporary path beside `destination`, then publish it.
 
     The caller fills the yielded path by any means (bytes, a library writer,

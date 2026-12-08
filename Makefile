@@ -33,7 +33,7 @@ all: check smoke test
 # someone reading the file, not to someone running it.
 help:
 	@echo "Setup:    scripts/bootstrap     (uv sync from uv.lock into .venv)"
-	@echo "Gate:     make check           compile, shellcheck, ruff, mypy, lockfile"
+	@echo "Gate:     make check           compile, shellcheck, ruff, ty, lockfile"
 	@echo "Suite:    make test            the unit suite, as CI runs it"
 	@echo "One test: make test TESTS=tests.test_fuzz"
 	@echo "Entry:    make smoke            the console entry point, as CI runs it"
@@ -45,7 +45,7 @@ help:
 # thing nothing else can: a workflow is only exercised by pushing it. It caught
 # `${{ runner.temp }}` in a job-level `env:`, where that context does not
 # resolve, which GitHub reports only as "a workflow file issue" after a push.
-# Not a CI hard-fail like ruff and mypy, because CI proves its own workflows by
+# Not a CI hard-fail like ruff and ty, because CI proves its own workflows by
 # running them; this is here so a person does not learn it from a red push. No
 # GitHub runner image carries actionlint and installing it here is a new CI
 # dependency, so on a pull request this gate does not run at all: the `elif`
@@ -92,15 +92,15 @@ lint:
 
 # Strict whole-tree typing. Same contract as lint: run when the tool is on
 # PATH, hard-fail in CI, and say so plainly when skipped on a dev host.
-# setuptools is checked alongside mypy because setup.py subclasses build_py.
+# setuptools is checked alongside ty because setup.py subclasses build_py.
 typecheck:
-	@if command -v mypy >/dev/null 2>&1; then \
-		mypy .; \
+	@if command -v ty >/dev/null 2>&1; then \
+		ty check .; \
 	elif [ -n "$${CI:-}" ]; then \
-		echo "ERROR: CI requires mypy; e.g. uv tool install mypy" >&2; \
+		echo "ERROR: CI requires ty; e.g. uv tool install ty==1.3.0" >&2; \
 		exit 1; \
 	else \
-		echo "note: mypy not installed; skipped type checking"; \
+		echo "note: ty not installed; skipped type checking"; \
 	fi
 
 # Every CI job installs with `uv sync --locked`, which fails outright when

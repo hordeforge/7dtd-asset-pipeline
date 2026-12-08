@@ -56,7 +56,7 @@ import sys
 import threading
 import time
 import unicodedata
-from collections.abc import Callable, Iterator, Mapping, MutableMapping, Sequence
+from collections.abc import Callable, Generator, Mapping, MutableMapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -383,7 +383,7 @@ def _write_lock(path: Path, fields: dict[str, str]) -> None:
 
 
 @contextmanager
-def _flocked(path: Path) -> Iterator[None]:
+def _flocked(path: Path) -> Generator[None]:
     """Hold the protocol's sidecar flock around a critical section.
 
     Function scope on purpose, like the other fcntl import below: the module
@@ -401,7 +401,7 @@ def _flocked(path: Path) -> Iterator[None]:
 
 
 @contextmanager
-def held_lock(session: str, path: Path | None = None) -> Iterator[Path]:
+def held_lock(session: str, path: Path | None = None) -> Generator[Path]:
     """Hold the shared client lock for `session`, refreshing its heartbeat.
 
     Acquire is serialized with `flock` on the same `<lock>.flock` sidecar
@@ -518,7 +518,7 @@ def held_lock(session: str, path: Path | None = None) -> Iterator[Path]:
 
 
 @contextmanager
-def hold_for_write(action: str, env: MutableMapping[str, str] | None = None) -> Iterator[None]:
+def hold_for_write(action: str, env: MutableMapping[str, str] | None = None) -> Generator[None]:
     """Hold the shared client lock across a write into the shared Mods/ folder.
 
     Refuse-then-copy is check-then-act across processes: between the refusal

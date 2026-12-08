@@ -42,7 +42,7 @@ class ScaffoldRerunTests(unittest.TestCase):
             "bundle_source": source,
         }
         options.update(overrides)
-        return initialize(self.root, "ExampleMod", **options)  # type: ignore[arg-type]
+        return initialize(self.root, "ExampleMod", **options)  # ty: ignore[invalid-argument-type]
 
     def _tree(self) -> dict[str, bytes]:
         return {
@@ -82,7 +82,7 @@ class ScaffoldRerunTests(unittest.TestCase):
         def die_on_the_guide(self: Path, *args: object, **kwargs: object) -> int:
             if self.name == "AGENTS.md" and self.parent.name == "shamway":
                 raise OSError("no space left on device")
-            return real(self, *args, **kwargs)  # type: ignore[arg-type]
+            return real(self, *args, **kwargs)  # ty: ignore[invalid-argument-type]
 
         with mock.patch.object(Path, "write_text", die_on_the_guide), self.assertRaises(OSError):
             self._init("synthesized")

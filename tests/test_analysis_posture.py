@@ -50,32 +50,12 @@ REQUIRED_CATEGORIES = (
 # exception-handling rules the tree is verified clean for.
 REQUIRED_CODES = ("TRY201", "TRY203", "TRY300", "TRY400", "TRY401")
 
-# mypy's own ceilings, plus the three --strict leaves and the error codes this
-# tree holds itself to. Each was verified against the whole tree before it was
-# written into pyproject.toml; the comment beside each says which.
-REQUIRED_MYPY_FLAGS = (
-    "strict",
-    "strict_bytes",
-    "strict_concatenate",
-    "disallow_untyped_globals",
-    "extra_checks",
-)
-
-REQUIRED_ERROR_CODES = (
-    "ignore-without-code",
-    "unused-ignore",
-    "truthy-bool",
-    "truthy-iterable",
-    "redundant-expr",
-    "possibly-undefined",
-)
-
 # The analyzers whose verdict changes between releases, so a checkout, a CI job
 # and a local run must resolve one version.
-PINNED_ANALYZERS = ("ruff", "mypy")
+PINNED_ANALYZERS = ("ruff", "ty")
 
 NOQA = re.compile(r"#\s*noqa(?::\s*(?P<codes>[A-Z]+[0-9]+(?:[,\s]+[A-Z]+[0-9]+)*))?", re.IGNORECASE)
-TYPE_IGNORE = re.compile(r"#\s*type:\s*ignore(?P<code>\[[^\]]+\])?")
+TYPE_IGNORE = re.compile(r"#\s*(?:type|ty):\s*ignore(?P<code>\[[^\]]+\])?")
 SHELLCHECK_DISABLE = re.compile(
     r"#\s*shellcheck\s+disable=(?P<codes>[A-Z]+[0-9]+(?:[,\s]+[A-Z]+[0-9]+)*)(?P<rest>.*)$"
 )
@@ -136,18 +116,14 @@ class RuffConfigurationTests(AnalysisPostureCase):
         self.assertLessEqual(width, 100, "a cap the tree already passes is 100 at most")
 
 
-class MypyConfigurationTests(AnalysisPostureCase):
-    def test_the_checker_runs_at_its_ceiling(self) -> None:
-        config = self.pyproject["tool"]["mypy"]
-        for flag in REQUIRED_MYPY_FLAGS:
-            with self.subTest(flag=flag):
-                self.assertIs(config.get(flag), True)
-        for code in REQUIRED_ERROR_CODES:
-            with self.subTest(code=code):
-                self.assertIn(code, config.get("enable_error_code", []))
+class TyConfigurationTests(AnalysisPostureCase):
+    def test_the_checker_rejects_unused_suppressions(self) -> None:
+        rules = self.pyproject["tool"]["ty"]["rules"]
+        self.assertEqual(rules.get("unused-ignore-comment"), "error")
+        self.assertEqual(rules.get("unused-type-ignore-comment"), "error")
 
     def test_the_checked_floor_matches_the_declared_ones(self) -> None:
-        self.assertEqual(self.pyproject["tool"]["mypy"]["python_version"], "3.11")
+        self.assertEqual(self.pyproject["tool"]["ty"]["environment"]["python-version"], "3.11")
         self.assertIn(">=3.11", self.pyproject["project"]["requires-python"])
         self.assertEqual(self.pyproject["tool"]["ruff"]["target-version"], "py311")
 
@@ -171,7 +147,7 @@ class EnforcementTests(AnalysisPostureCase):
         for invocation in (
             "ruff check .",
             "ruff format --check .",
-            "mypy .",
+            "ty check .",
             "shellcheck -S style",
         ):
             with self.subTest(invocation=invocation):
@@ -183,7 +159,7 @@ class EnforcementTests(AnalysisPostureCase):
         # `[ -n "$${CI:-}" ]` arm turns a hard fail into a green skip.
         guards = self.makefile.count('-n "$${CI:-}"')
         self.assertGreaterEqual(
-            guards, 3, "ruff, mypy and shellcheck each need a CI arm that exits non-zero"
+            guards, 3, "ruff, ty and shellcheck each need a CI arm that exits non-zero"
         )
 
     def test_ci_runs_the_gate_without_tolerating_failure(self) -> None:
@@ -210,7 +186,7 @@ class SuppressionHygieneTests(AnalysisPostureCase):
             if (match := TYPE_IGNORE.search(line)) and not match.group("code")
         ]
         self.assertEqual(
-            offenders, [], f"mypy rejects a bare type: ignore, and so should the tree: {offenders}"
+            offenders, [], f"Suppressions must name a rule: {offenders}"
         )
 
     def test_every_shellcheck_disable_names_its_rule_and_says_why(self) -> None:

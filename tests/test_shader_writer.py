@@ -883,9 +883,7 @@ class VulkanSubProgramTests(unittest.TestCase):
         vulkan = next(p for p in compiled.platforms if p.platform == 18)
         from lz4.block import decompress
 
-        raw = decompress(
-            vulkan.blob, uncompressed_size=vulkan.decompressed_size
-        )
+        raw = decompress(vulkan.blob, uncompressed_size=vulkan.decompressed_size)
         count = struct.unpack_from("<I", raw, 0)[0]
         self.assertGreaterEqual(count, 1, "the container declares at least one record")
         off, ln, _ = struct.unpack_from("<III", raw, 4)
@@ -911,9 +909,7 @@ class VulkanSubProgramTests(unittest.TestCase):
         vulkan = next(p for p in compiled.platforms if p.platform == 18)
         from lz4.block import decompress
 
-        raw = decompress(
-            vulkan.blob, uncompressed_size=vulkan.decompressed_size
-        )
+        raw = decompress(vulkan.blob, uncompressed_size=vulkan.decompressed_size)
         off, ln, _ = struct.unpack_from("<III", raw, 4)
         param = raw[off : off + ln]
         # The buffer section names the same buffer first; the binding entry is

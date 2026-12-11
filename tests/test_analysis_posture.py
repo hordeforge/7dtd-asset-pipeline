@@ -185,9 +185,7 @@ class SuppressionHygieneTests(AnalysisPostureCase):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
             if (match := TYPE_IGNORE.search(line)) and not match.group("code")
         ]
-        self.assertEqual(
-            offenders, [], f"Suppressions must name a rule: {offenders}"
-        )
+        self.assertEqual(offenders, [], f"Suppressions must name a rule: {offenders}")
 
     def test_every_shellcheck_disable_names_its_rule_and_says_why(self) -> None:
         offenders = [

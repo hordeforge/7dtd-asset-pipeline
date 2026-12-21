@@ -12,6 +12,8 @@ tag has no changelog section.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-21
+
 ### Changed
 
 - **Retargeted to 7 Days to Die V3.5.0 (b16).** Unity `2022.3.62f2` stays as the

@@ -7,10 +7,55 @@ This project generalizes a working pipeline from the `AtomicDoomsday` mod in
 
 The source project recorded these against 7 Days to Die V3.1.0 b14 by
 decompiling the installed `Assembly-CSharp.dll` with `ilspycmd` and/or
-`monodis`. The V3.4.0 b10 pass at the top re-checked the installed game version,
-the Unity revision and the shipped item/icon data; it is the current target. A
-fact that still names V3.3.0 b18 or V3.1.0 b14 is that build's measurement, not
-a V3.4.0 claim.
+`monodis`. The V3.5.0 b16 pass at the top re-checked the installed server
+version and the shipped item/icon data; it is the current target. The Steam
+client remains V3.4.0 b10 and was not re-extracted, so client-bundle facts are
+still the last known V3.4.0 b10 measurements. A fact that still names V3.4.0
+b10, V3.3.0 b18 or V3.1.0 b14 is that build's measurement, not a V3.5.0 claim.
+
+### V3.5.0 b16 re-verification (2026-12-21)
+
+| | |
+|---|---|
+| Installed build | client not re-extracted (Steam client still `V 3.4.0 (b10)`); dedicated `V 3.5.0 (b16)`, `VersionInformation` `(1, 3, 50, 16)`, buildid `27247313`, manifest `6598697385532241772` |
+| Assembly | dedicated `Assembly-CSharp.dll`, 11809792 B, sha256 `1c29d6724fb11d904658e9b3a866243f160f1810b9e2a4d4d861612a48fe667a`; client remains the last known b10 assembly, 11980288 B, sha256 `cb54022ccc862aa673e0ee55dafe67d842b364c80df6916958d171e959656c58` |
+| Tools | the shipped `Data/Config` and `Data/ItemIcons` read directly; dedicated identity from `hordeforge/7dtd-engine-research` (`docs/releases/changelog-3.5.0.md`, `workspace/outputs/diffs/v3.4.0-to-v3.5.0-20261221.md`). No decompiler pass and no client re-extraction in this build. |
+| Date | 2026-12-21 |
+| Result | Re-checked: installed server version and the shipped item/icon delta. Not re-checked: Unity revision (the client was not re-extracted), the item-mesh IL facts and the other V3.1.0/V3.3.0/V3.4.0 measurements below, audio mixer and `SoundsFromXml`, weather/fog, localization, VFX, the XML patch chain's IL. |
+
+**Unity revision stays 2022.3.62f2 from the last known V3.4.0 b10 client.** The
+Steam client was not re-extracted for V3.5.0, so the client bundle revision was
+not re-derived; the editor pin and the tests that assert the literal stay.
+
+**Shipped item and icon delta (read from the V3.5.0 dedicated install).**
+`Data/ItemIcons` holds 5297 PNGs and every one is 160 x 160 RGBA (IHDR read);
+36 are new against b10's 5261 and none were removed. Sixteen are the new DLC
+cosmetic armor pieces listed below; the other 20 are block and world art:
+`cntCampingTentAngularRainCoverWhite`, `flagPoleSign`, `flagWallHungSign`,
+`foodClutterPileLarge_01`, `foodClutterPileMedium_01`,
+`foodClutterPileSmall_01`, `metalFurnitureBlockVariantHelper`, `mushroomBiome1`,
+`mushroomBiome3`, `rollUpGate4x3White`, `rollUpGate5x3White`, `screenKeyPad_01`,
+`screenKeyPad_02`, `shapeCubeHalfgableInvertedQuarterOffset`,
+`steelGarageDoor3x3White`, `steelGarageDoor4x3White`,
+`steelGarageDoor5x3White`, `telephonePoleV1`, `terrDestroyedGrass` and
+`woodenGarageDoor3x3White`. 1270 existing PNGs differ in bytes from b10 while
+staying 160 x 160 RGBA.
+
+`items.xml` holds 1450 items, up from b10's 1434, and no existing item
+definition changed. The 16 new items all extend `armorDLCMaster` with
+`param1="CustomIcon"`: `armorCreepyTheSnowman` (Helmet, 02Helmet, Outfit,
+Gloves, Boots), `armorMolassesMarauder` (Helmet, 02Helmet, 03Helmet, Outfit,
+Gloves, Boots), `armorNaughtyList` (Helmet, Outfit, Gloves, Boots) and
+`armorWatcher02Helmet`. Six new helmet pieces set a `DisplayType` matching their
+own name (`armorCreepyTheSnowmanHelmet`, `armorCreepyTheSnowman02Helmet`,
+`armorMolassesMarauderHelmet`, `armorMolassesMarauder02Helmet`,
+`armorMolassesMarauder03Helmet`, `armorNaughtyListHelmet`);
+`armorWatcher02Helmet` sets none and inherits the master's. The b18/b10 backpack
+items and `armorBackpack` display type, the flat 96 carry capacity on
+`drugSteroids` and `foodChickenNuggets`, `blocks.xml` and `toolbelt.xml` are
+unchanged. The five changed `Data/Config` files are `items.xml`, `buffs.xml`,
+`progression.xml`, `shapes.xml` (106 shapes gain a `LightOpacity` property with
+value 0) and `Localization.csv`; none changes a pipeline asset rule.
 
 ### V3.4.0 b10 re-verification (2026-11-05)
 

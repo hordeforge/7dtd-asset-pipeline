@@ -12,6 +12,23 @@ tag has no changelog section.
 
 ## [Unreleased]
 
+### Changed
+
+- **Retargeted to 7 Days to Die V3.5.0 (b16).** Unity `2022.3.62f2` stays as the
+  last known client revision: the Steam client remains V3.4.0 b10 and was not
+  re-extracted. The shipped-data pin is re-derived from the V3.5.0 dedicated
+  install: `Data/ItemIcons` now holds 5297 PNGs, all 160 x 160 RGBA (b10: 5261;
+  36 added, none removed), including 16 new DLC cosmetic armor icons and 20
+  block/world art icons. `items.xml` holds 1450 items (b10: 1434) with 16 new
+  cosmetic armor items: `armorCreepyTheSnowman` (5 pieces including
+  `02Helmet`), `armorMolassesMarauder` (6 including `02Helmet` and `03Helmet`),
+  `armorNaughtyList` (4) and `armorWatcher02Helmet`; six new helmet
+  `DisplayType` values. No existing item definition changed. The
+  game-install-gated inventory test pins the new set, and
+  [docs/research/research-provenance.md](docs/research/research-provenance.md)
+  records what this pass did and did not re-check: the client was not
+  re-extracted and the engine-IL facts still cite earlier builds.
+
 ## [0.10.0] - 2026-11-05
 
 ### Changed

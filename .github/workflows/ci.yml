@@ -35,6 +35,10 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13"]
+    env:
+      # Without this, `uv run` and `uv check` in the Makefile follow
+      # .python-version and replace this leg's .venv.
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
       # Actions pinned by full commit SHA (tag in comment) so a moved tag or a
       # compromised major-version release cannot inject code into the pipeline.
@@ -127,8 +131,7 @@ jobs:
       - run: ./scripts/bootstrap
       - run: .venv/bin/shamway capabilities --json
       - run: .venv/bin/shamway capabilities --missing
-      # make check resolves both analyzers by name; bootstrap's uv sync
-      # installed the pinned dev group into the same venv.
+      # The suite runs on the interpreter bootstrap installed the package into.
       - run: echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - run: make check test
 

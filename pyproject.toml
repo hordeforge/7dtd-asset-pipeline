@@ -132,6 +132,10 @@ sevendtd_asset_pipeline = [
     "scripts/*.py",
 ]
 
+[tool.uv]
+# `make` type checks with `uv check`, which older releases do not have.
+required-version = ">=0.14.0"
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

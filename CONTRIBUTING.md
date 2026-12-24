@@ -41,8 +41,9 @@ that editor's assemblies (`scripts/compile-editor-scripts.sh`). `make check
 test` needs no network, no Unity *running*, and no game install; the editor
 compile is opportunistic and skips with a note when it cannot run.
 
-`ruff`, `ty` and `shellcheck` fail `make check` outright under `CI` when they
-are not installed, so a runner cannot pass a gate it never ran. `actionlint` is
+`uv run ruff` and `uv check` (which runs `ty`) use the versions in `uv.lock`.
+`uv` and `shellcheck` fail `make check` outright under `CI` when they are not
+installed, so a runner cannot pass a gate it never ran. `actionlint` is
 the one analyzer no GitHub runner image carries, so workflow linting does not
 run on a pull request: `make check` prints `not run:` for it there rather than
 the `note:` a developer host prints, because an unrun gate must never read as a

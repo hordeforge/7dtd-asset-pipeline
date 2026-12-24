@@ -145,18 +145,18 @@ class AnalyzerVersionTests(AnalysisPostureCase):
 class EnforcementTests(AnalysisPostureCase):
     def test_check_runs_every_analyzer(self) -> None:
         for invocation in (
-            "ruff check .",
-            "ruff format --check .",
-            "ty check .",
+            "uv run --locked ruff check .",
+            "uv run --locked ruff format --check .",
+            "uv check --locked --preview-features check-command",
             "shellcheck -S style",
         ):
             with self.subTest(invocation=invocation):
                 self.assertIn(invocation, self.makefile)
 
     def test_a_missing_analyzer_fails_in_ci_instead_of_skipping(self) -> None:
-        # Each of the three analyzers a contributor may not have installed is
-        # gated on PATH, and each says so in the same block. Dropping the
-        # `[ -n "$${CI:-}" ]` arm turns a hard fail into a green skip.
+        # uv, which runs ruff and ty, and shellcheck may be missing on a
+        # contributor's host. Each is gated on PATH, and each says so in the
+        # same block. Dropping the `[ -n "$${CI:-}" ]` arm turns a hard fail into a green skip.
         guards = self.makefile.count('-n "$${CI:-}"')
         self.assertGreaterEqual(
             guards, 3, "ruff, ty and shellcheck each need a CI arm that exits non-zero"

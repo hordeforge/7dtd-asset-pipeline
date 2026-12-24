@@ -12,6 +12,12 @@ tag has no changelog section.
 
 ## [Unreleased]
 
+### Changed
+
+- `make lint` and `make typecheck` run ruff and ty through uv (`uv run`,
+  `uv check`) at the versions in `uv.lock`, not the ones on `PATH`. They need
+  uv 0.14.0 or newer.
+
 ## [0.11.0] - 2026-12-21
 
 ### Changed

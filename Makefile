@@ -77,30 +77,31 @@ check: lint typecheck locked
 		echo "note: actionlint not installed; skipped workflow linting"; \
 	fi
 
-# Python analysis, mirroring the shellcheck contract: run when the tool is on
-# PATH, hard-fail in CI, and say so plainly when skipped on a dev host.
+# Python analysis through uv, so every run uses the versions uv.lock pins.
+# Mirrors the shellcheck contract: hard-fail in CI without uv, and say so
+# plainly when skipped on a dev host. uv follows .python-version and replaces a
+# .venv built with another interpreter; set UV_PYTHON to keep that one.
 lint:
-	@if command -v ruff >/dev/null 2>&1; then \
-		ruff check . && \
-		ruff format --check .; \
+	@if command -v uv >/dev/null 2>&1; then \
+		uv run --locked ruff check . && \
+		uv run --locked ruff format --check .; \
 	elif [ -n "$${CI:-}" ]; then \
-		echo "ERROR: CI requires ruff; e.g. uv tool install ruff" >&2; \
+		echo "ERROR: CI requires uv for python linting" >&2; \
 		exit 1; \
 	else \
-		echo "note: ruff not installed; skipped python linting"; \
+		echo "note: uv not installed; skipped python linting"; \
 	fi
 
-# Strict whole-tree typing. Same contract as lint: run when the tool is on
-# PATH, hard-fail in CI, and say so plainly when skipped on a dev host.
-# setuptools is checked alongside ty because setup.py subclasses build_py.
+# Strict whole-tree typing: uv check runs the pinned ty. Same contract as lint.
+# setuptools is installed alongside ty because setup.py subclasses build_py.
 typecheck:
-	@if command -v ty >/dev/null 2>&1; then \
-		ty check .; \
+	@if command -v uv >/dev/null 2>&1; then \
+		uv check --locked --preview-features check-command; \
 	elif [ -n "$${CI:-}" ]; then \
-		echo "ERROR: CI requires ty; e.g. uv tool install ty==1.3.0" >&2; \
+		echo "ERROR: CI requires uv for type checking" >&2; \
 		exit 1; \
 	else \
-		echo "note: ty not installed; skipped type checking"; \
+		echo "note: uv not installed; skipped type checking"; \
 	fi
 
 # Every CI job installs with `uv sync --locked`, which fails outright when
